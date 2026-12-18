@@ -10,6 +10,7 @@ import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.core.MethodParameter;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,7 @@ public class GlobalExceptionHandler {
     private static final String METHOD_NOT_ALLOWED_MESSAGE = "Méthode HTTP non autorisée pour cette ressource";
     private static final String UNSUPPORTED_MEDIA_TYPE_MESSAGE = "Type de contenu non supporté (application/json attendu)";
     private static final String DATA_CONFLICT_MESSAGE = "Conflit de données";
+    private static final String CONCURRENT_UPDATE_MESSAGE = "Modification concurrente, veuillez réessayer";
     private static final String REJECTED_REQUEST_MESSAGE = "Requête refusée";
     private static final String INTERNAL_ERROR_MESSAGE = "Erreur interne du serveur";
 
@@ -153,6 +155,17 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
         LOGGER.warn("Violation d'intégrité des données sur {} {}", request.getMethod(), request.getRequestURI(), ex);
         return build(HttpStatus.CONFLICT, DATA_CONFLICT_MESSAGE, request, List.of());
+    }
+
+    /**
+     * 409 : conflit de version détecté hors du service (par exemple au commit), sans numéro de colis
+     * ni identifiant disponible. Message neutre : ni nom de classe ni identifiant technique.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLockingFailure(OptimisticLockingFailureException ex,
+            HttpServletRequest request) {
+        LOGGER.warn("Modification concurrente détectée sur {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return build(HttpStatus.CONFLICT, CONCURRENT_UPDATE_MESSAGE, request, List.of());
     }
 
     /**

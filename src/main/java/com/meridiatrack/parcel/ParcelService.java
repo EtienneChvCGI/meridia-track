@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,6 +79,7 @@ public class ParcelService {
      *
      * @throws ParcelNotFoundException             si aucun colis ne correspond (404)
      * @throws ForbiddenStatusTransitionException si la transition n'est pas autorisée (409)
+     * @throws ParcelConcurrentUpdateException     si le colis a été modifié entre-temps (version périmée, 409)
      */
     @Transactional
     public ParcelResponse changeStatus(String trackingNumber, ParcelStatus targetStatus, String comment) {
@@ -90,6 +92,13 @@ public class ParcelService {
         Instant changedAt = now();
         parcel.applyStatus(targetStatus, changedAt);
         parcelRepository.save(parcel);
+        try {
+            // Écriture forcée : le contrôle de version a lieu ici, avant l'ajout de l'événement de suivi.
+            parcelRepository.flush();
+        } catch (OptimisticLockingFailureException ex) {
+            // Transaction déjà marquée rollback-only : l'exception métier est toujours relancée.
+            throw new ParcelConcurrentUpdateException(trackingNumber);
+        }
         trackingEventRepository.save(new TrackingEvent(parcel, targetStatus, changedAt, comment));
 
         return ParcelResponse.from(parcel);

@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 /**
  * Colis suivi par MéridiaTrack. Entité JPA, jamais exposée directement par l'API.
@@ -53,6 +54,14 @@ public class Parcel {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    /**
+     * Version de verrouillage optimiste, gérée par JPA et incrémentée à chaque modification écrite en base.
+     * Usage interne uniquement : ni getter public ni exposition par l'API.
+     */
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     /** Constructeur réservé à JPA. */
     protected Parcel() {
