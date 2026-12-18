@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "backlog-mcp": {
+      "type": "stdio",
+      "command": "java",
+      "args": ["-jar", "backlog-mcp/target/backlog-mcp.jar"],
+      "env": {
+        "BACKLOG_FILE": "backlog/product-backlog.json",
+        "BACKLOG_MCP_LOG": "backlog-mcp/target/backlog-mcp.log"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: backlog-mcp
+  main:
+    # Pas de serveur HTTP : transport stdio uniquement.
+    web-application-type: none
+    banner-mode: "off"
+  ai:
+    mcp:
+      server:
+        name: backlog-mcp
+        version: 0.0.1
+        # Claude Code lance le serveur et dialogue via stdin/stdout.
+        stdio: true
+        type: SYNC
+        instructions: >-
+          Gestion du Product Backlog MéridiaTrack. Statuts autorisés : TODO, IN_PROGRESS, IN_REVIEW, DONE, BLOCKED.
+          Une User Story ne passe en DONE que depuis IN_REVIEW, avec tous ses critères d'acceptation vérifiés
+          et une preuve (résultat des tests).
+
+# stdout est réservé au protocole MCP : aucun log console, logs dans un fichier.
+logging:
+  threshold:
+    console: "OFF"
+  file:
+    name: ${BACKLOG_MCP_LOG:${java.io.tmpdir}/backlog-mcp.log}
+
+# Fichier de stockage du backlog (chemin relatif au répertoire de lancement).
+backlog:
+  file: ${BACKLOG_FILE:backlog/product-backlog.json}

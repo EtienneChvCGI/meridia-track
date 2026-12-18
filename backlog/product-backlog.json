@@ -1,0 +1,240 @@
+{
+  "project" : "MéridiaTrack",
+  "stories" : [ {
+    "id" : "US-01",
+    "title" : "Créer un colis",
+    "description" : "En tant qu'opérateur logistique, je souhaite enregistrer un nouveau colis, afin de pouvoir suivre son acheminement jusqu'au destinataire.",
+    "acceptanceCriteria" : [ "Étant donné une requête POST /api/parcels avec senderName et recipientName (non vides, 100 caractères max), deliveryAddress (non vide, 255 caractères max), weightKg (strictement supérieur à 0, au plus 30, 2 décimales max) et expectedDeliveryDate (date ISO AAAA-MM-JJ), quand je crée le colis, alors la réponse est 201 avec le colis enregistré au statut CREATED et un createdAt issu de l'horloge injectée (ex. fictif : expéditeur « Atelier Fictif SARL », destinataire « Jeanne Exemple », « 12 rue des Tests, 75000 Ville-Fictive », 2.5 kg).", "Étant donné un weightKg absent, nul, négatif, supérieur à 30 ou avec plus de 2 décimales, quand je crée le colis, alors la réponse est 400 avec un message indiquant le champ weightKg en erreur et aucun colis n'est enregistré.", "Étant donné un champ texte obligatoire (senderName, recipientName, deliveryAddress) absent, vide, composé uniquement d'espaces ou dépassant sa longueur maximale, quand je crée le colis, alors la réponse est 400 avec le nom du champ en erreur et aucun colis n'est enregistré.", "Étant donné une expectedDeliveryDate absente, au format autre que AAAA-MM-JJ ou antérieure à la date du jour fournie par l'horloge injectée, quand je crée le colis, alors la réponse est 400 avec un message indiquant le champ expectedDeliveryDate en erreur ; étant donné une expectedDeliveryDate égale à la date du jour, alors la création est acceptée (201).", "Étant donné une requête de création contenant un champ status ou trackingNumber, quand je crée le colis, alors ces valeurs sont ignorées : le statut est toujours CREATED et le numéro de suivi est généré par le serveur (voir US-02)." ],
+    "priority" : "HIGH",
+    "complexity" : 3,
+    "status" : "DONE",
+    "sprint" : "sprint-1",
+    "verification" : {
+      "verifiedCriteria" : 5,
+      "evidence" : "5/5 critères couverts et OK ; mvn clean test OK (278 tests, 0 échec, 0 erreur, 0 ignoré) le 2026-12-18, vérifié par dev-tests (T-FIN-1) et par l'orchestrateur ; aucun @Disabled. Matrice critère -> tests : rapport T-FIN-1 (sprint/sprint-1/sprint-review.md). Revue T-QA-1 faite, sans point bloquant.",
+      "verifiedAt" : "2026-12-18T15:51:41+01:00"
+    },
+    "history" : [ {
+      "from" : "TODO",
+      "to" : "IN_REVIEW",
+      "at" : "2026-12-18T16:00:00+01:00",
+      "comment" : "Daily 1 - 5/5 critères couverts, 81 tests au vert, revue T-QA-1 faite ; DONE en attente de l'arbitrage (a) et de T-FIN-1"
+    }, {
+      "from" : "IN_REVIEW",
+      "to" : "DONE",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "T-FIN-1 - critères vérifiés"
+    } ]
+  }, {
+    "id" : "US-02",
+    "title" : "Générer un numéro de suivi",
+    "description" : "En tant qu'opérateur logistique, je souhaite qu'un numéro de suivi unique soit attribué automatiquement à chaque colis, afin que le colis puisse être identifié sans ambiguïté par tous les acteurs.",
+    "acceptanceCriteria" : [ "Étant donné un colis créé avec succès, quand je lis la réponse de création, alors elle contient un trackingNumber respectant exactement l'expression régulière ^MT[0-9]{10}$ (ex. fictif : MT0000012345).", "Étant donné la création successive de 1 000 colis, quand je compare leurs numéros de suivi, alors tous sont différents ; la colonne trackingNumber porte une contrainte d'unicité en base.", "Étant donné un numéro généré déjà présent en base (repository mocké pour simuler la collision), quand le service crée le colis, alors il génère un nouveau numéro jusqu'à obtenir un numéro libre (au plus 5 tentatives) et le colis est enregistré avec ce numéro libre.", "Étant donné un colis existant, quand son statut change ou que je le consulte, alors son trackingNumber reste identique : il est immuable et sert d'identifiant dans toutes les URL /api/parcels/{trackingNumber}.", "Étant donné 5 collisions successives du numéro de suivi, quand le service crée le colis, alors la réponse est 500 avec un message explicite et aucun colis n'est enregistré." ],
+    "priority" : "HIGH",
+    "complexity" : 2,
+    "status" : "DONE",
+    "sprint" : "sprint-1",
+    "verification" : {
+      "verifiedCriteria" : 5,
+      "evidence" : "5/5 critères couverts et OK ; mvn clean test OK (278 tests, 0 échec, 0 erreur, 0 ignoré) le 2026-12-18, vérifié par dev-tests (T-FIN-1) et par l'orchestrateur ; aucun @Disabled. Matrice critère -> tests : rapport T-FIN-1 (sprint/sprint-1/sprint-review.md). Revue T-QA-1 et T-QA-2 faite, sans point bloquant.",
+      "verifiedAt" : "2026-12-18T15:51:41+01:00"
+    },
+    "history" : [ {
+      "from" : "TODO",
+      "to" : "IN_PROGRESS",
+      "at" : "2026-12-18T16:00:00+01:00",
+      "comment" : "Daily 1 - critères 1, 2, 3 et 5 couverts ; critère 4 en attente de US-05 (T-02-3)"
+    }, {
+      "from" : "IN_PROGRESS",
+      "to" : "IN_REVIEW",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "Daily 2 - tests dev-tests au vert, revue T-QA-1 et T-QA-2"
+    }, {
+      "from" : "IN_REVIEW",
+      "to" : "DONE",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "T-FIN-1 - critères vérifiés"
+    } ]
+  }, {
+    "id" : "US-03",
+    "title" : "Consulter les informations d'un colis",
+    "description" : "En tant que client destinataire ou opérateur logistique, je souhaite consulter les informations d'un colis à partir de son numéro de suivi, afin de connaître son état actuel.",
+    "acceptanceCriteria" : [ "Étant donné un colis existant, quand j'appelle GET /api/parcels/{trackingNumber}, alors la réponse est 200 avec un JSON contenant trackingNumber, senderName, recipientName, deliveryAddress, weightKg, expectedDeliveryDate, status, createdAt et updatedAt ; pour un colis jamais modifié, updatedAt est égal à createdAt.", "Étant donné un numéro de suivi au bon format mais inconnu (ex. fictif : MT9999999999), quand j'appelle GET /api/parcels/{trackingNumber}, alors la réponse est 404 avec le message « Colis introuvable : MT9999999999 ».", "Étant donné un numéro de suivi qui ne respecte pas le format ^MT[0-9]{10}$ (ex. ABC123), quand j'appelle GET /api/parcels/{trackingNumber}, alors la réponse est 400.", "Étant donné un colis existant, quand je le consulte, alors le JSON de réponse contient exactement les 9 champs du critère 1, sans champ id : il n'expose ni l'identifiant technique de base de données ni l'entité JPA." ],
+    "priority" : "HIGH",
+    "complexity" : 2,
+    "status" : "DONE",
+    "sprint" : "sprint-1",
+    "verification" : {
+      "verifiedCriteria" : 4,
+      "evidence" : "4/4 critères couverts et OK ; mvn clean test OK (278 tests, 0 échec, 0 erreur, 0 ignoré) le 2026-12-18, vérifié par dev-tests (T-FIN-1) et par l'orchestrateur ; aucun @Disabled. Matrice critère -> tests : rapport T-FIN-1 (sprint/sprint-1/sprint-review.md). Revue T-QA-1 faite, sans point bloquant.",
+      "verifiedAt" : "2026-12-18T15:51:41+01:00"
+    },
+    "history" : [ {
+      "from" : "TODO",
+      "to" : "IN_REVIEW",
+      "at" : "2026-12-18T16:00:00+01:00",
+      "comment" : "Daily 1 - 4/4 critères couverts, 81 tests au vert, revue T-QA-1 faite ; DONE prévu à T-FIN-1"
+    }, {
+      "from" : "IN_REVIEW",
+      "to" : "DONE",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "T-FIN-1 - critères vérifiés"
+    } ]
+  }, {
+    "id" : "US-04",
+    "title" : "Consulter l'historique de suivi",
+    "description" : "En tant que client destinataire ou opérateur logistique, je souhaite consulter l'historique des événements de suivi d'un colis, afin de comprendre son parcours depuis sa création.",
+    "acceptanceCriteria" : [ "Étant donné un colis qui vient d'être créé, quand j'appelle GET /api/parcels/{trackingNumber}/history, alors la réponse est 200 avec exactement un événement : status CREATED, occurredAt égal à l'instant de l'horloge injectée, comment « Colis créé ».", "Étant donné un colis ayant subi plusieurs changements de statut acceptés (US-05), quand je consulte son historique, alors chaque changement a produit un événement (status, occurredAt issu de l'horloge injectée, comment égal à la valeur fournie, ou null si absente) et la liste est triée par occurredAt croissant, puis par ordre d'enregistrement en cas d'égalité.", "Étant donné une demande de changement de statut refusée (400, 404 ou 409), quand je consulte l'historique, alors aucun événement n'a été ajouté.", "Étant donné un numéro de suivi inconnu, quand j'appelle GET /api/parcels/{trackingNumber}/history, alors la réponse est 404.", "Étant donné un numéro de suivi ne respectant pas ^MT[0-9]{10}$ (ex. ABC123), quand j'appelle GET /api/parcels/{trackingNumber}/history, alors la réponse est 400." ],
+    "priority" : "MEDIUM",
+    "complexity" : 3,
+    "status" : "DONE",
+    "sprint" : "sprint-1",
+    "verification" : {
+      "verifiedCriteria" : 5,
+      "evidence" : "5/5 critères couverts et OK ; mvn clean test OK (278 tests, 0 échec, 0 erreur, 0 ignoré) le 2026-12-18, vérifié par dev-tests (T-FIN-1) et par l'orchestrateur ; aucun @Disabled. Matrice critère -> tests : rapport T-FIN-1 (sprint/sprint-1/sprint-review.md). Revue T-QA-2 faite, sans point bloquant.",
+      "verifiedAt" : "2026-12-18T15:51:41+01:00"
+    },
+    "history" : [ {
+      "from" : "TODO",
+      "to" : "IN_PROGRESS",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "Daily 2 - développement réalisé par dev-api"
+    }, {
+      "from" : "IN_PROGRESS",
+      "to" : "IN_REVIEW",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "Daily 2 - tests dev-tests au vert, revue T-QA-2"
+    }, {
+      "from" : "IN_REVIEW",
+      "to" : "DONE",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "T-FIN-1 - critères vérifiés"
+    } ]
+  }, {
+    "id" : "US-05",
+    "title" : "Modifier le statut d'un colis",
+    "description" : "En tant qu'opérateur logistique, je souhaite faire évoluer le statut d'un colis, afin de refléter l'avancement réel de son acheminement.",
+    "acceptanceCriteria" : [ "Les statuts d'un colis sont exactement : CREATED, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED, DELIVERY_FAILED, RETURNED, CANCELLED. Les statuts terminaux sont DELIVERED, RETURNED et CANCELLED.", "Les seules transitions autorisées sont : CREATED -> IN_TRANSIT ; CREATED -> CANCELLED ; IN_TRANSIT -> OUT_FOR_DELIVERY ; OUT_FOR_DELIVERY -> DELIVERED ; OUT_FOR_DELIVERY -> DELIVERY_FAILED ; DELIVERY_FAILED -> OUT_FOR_DELIVERY ; DELIVERY_FAILED -> RETURNED.", "Étant donné un colis au statut CREATED, quand j'appelle PATCH /api/parcels/{trackingNumber}/status avec le corps {status: IN_TRANSIT, comment: « Pris en charge au dépôt fictif »}, alors la réponse est 200 avec le colis au statut IN_TRANSIT, updatedAt égal à l'instant de l'horloge injectée, et un événement de suivi est ajouté (US-04).", "Étant donné un corps de requête sans status, avec un status hors de la liste des statuts ou avec un comment de plus de 255 caractères, quand j'appelle PATCH /api/parcels/{trackingNumber}/status, alors la réponse est 400 et le colis est inchangé.", "Étant donné un numéro de suivi inconnu, quand j'appelle PATCH /api/parcels/{trackingNumber}/status, alors la réponse est 404.", "Étant donné un numéro de suivi ne respectant pas ^MT[0-9]{10}$ (ex. ABC123), quand j'appelle PATCH /api/parcels/{trackingNumber}/status, alors la réponse est 400." ],
+    "priority" : "HIGH",
+    "complexity" : 5,
+    "status" : "DONE",
+    "sprint" : "sprint-1",
+    "verification" : {
+      "verifiedCriteria" : 6,
+      "evidence" : "6/6 critères couverts et OK ; mvn clean test OK (278 tests, 0 échec, 0 erreur, 0 ignoré) le 2026-12-18, vérifié par dev-tests (T-FIN-1) et par l'orchestrateur ; aucun @Disabled. Matrice critère -> tests : rapport T-FIN-1 (sprint/sprint-1/sprint-review.md). Revue T-QA-2 faite, sans point bloquant.",
+      "verifiedAt" : "2026-12-18T15:51:42+01:00"
+    },
+    "history" : [ {
+      "from" : "TODO",
+      "to" : "IN_PROGRESS",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "Daily 2 - développement réalisé par dev-api"
+    }, {
+      "from" : "IN_PROGRESS",
+      "to" : "IN_REVIEW",
+      "at" : "2026-12-18T15:51:41+01:00",
+      "comment" : "Daily 2 - tests dev-tests au vert, revue T-QA-2"
+    }, {
+      "from" : "IN_REVIEW",
+      "to" : "DONE",
+      "at" : "2026-12-18T15:51:42+01:00",
+      "comment" : "T-FIN-1 - critères vérifiés"
+    } ]
+  }, {
+    "id" : "US-06",
+    "title" : "Refuser les transitions de statuts interdites",
+    "description" : "En tant que responsable d'exploitation, je souhaite que les changements de statut incohérents soient refusés, afin de garantir la fiabilité du suivi des colis.",
+    "acceptanceCriteria" : [ "Étant donné un colis au statut CREATED, quand je demande le statut DELIVERED, alors la réponse est 409 avec le message « Transition interdite : CREATED -> DELIVERED », le statut du colis reste CREATED et aucun événement de suivi n'est ajouté.", "Étant donné un colis dans un statut terminal (DELIVERED, RETURNED ou CANCELLED), quand je demande n'importe quel autre statut, alors la réponse est 409 avec le message « Transition interdite : <statut courant> -> <statut demandé> » et le colis est inchangé.", "Étant donné un colis dans un statut quelconque, quand je demande ce même statut (ex. IN_TRANSIT -> IN_TRANSIT), alors la réponse est 409 avec le message « Transition interdite : <statut courant> -> <statut demandé> » (ex. « Transition interdite : IN_TRANSIT -> IN_TRANSIT ») et aucun événement n'est ajouté.", "Étant donné les 49 couples (statut courant, statut demandé) possibles, quand un test paramétré du service les parcourt tous, alors exactement les 7 transitions autorisées de US-05 sont acceptées et les 42 autres lèvent l'exception métier traduite en 409 avec le message « Transition interdite : <statut courant> -> <statut demandé> »." ],
+    "priority" : "HIGH",
+    "complexity" : 3,
+    "status" : "DONE",
+    "sprint" : "sprint-1",
+    "verification" : {
+      "verifiedCriteria" : 4,
+      "evidence" : "4/4 critères couverts et OK ; mvn clean test OK (278 tests, 0 échec, 0 erreur, 0 ignoré) le 2026-12-18, vérifié par dev-tests (T-FIN-1) et par l'orchestrateur ; aucun @Disabled. Matrice critère -> tests : rapport T-FIN-1 (sprint/sprint-1/sprint-review.md). Revue T-QA-2 faite, sans point bloquant.",
+      "verifiedAt" : "2026-12-18T15:51:42+01:00"
+    },
+    "history" : [ {
+      "from" : "TODO",
+      "to" : "IN_PROGRESS",
+      "at" : "2026-12-18T15:51:42+01:00",
+      "comment" : "Daily 2 - développement réalisé par dev-api"
+    }, {
+      "from" : "IN_PROGRESS",
+      "to" : "IN_REVIEW",
+      "at" : "2026-12-18T15:51:42+01:00",
+      "comment" : "Daily 2 - tests dev-tests au vert, revue T-QA-2"
+    }, {
+      "from" : "IN_REVIEW",
+      "to" : "DONE",
+      "at" : "2026-12-18T15:51:42+01:00",
+      "comment" : "T-FIN-1 - critères vérifiés"
+    } ]
+  }, {
+    "id" : "US-07",
+    "title" : "Créer un livreur",
+    "description" : "En tant que responsable d'exploitation, je souhaite enregistrer un livreur avec sa capacité de transport, afin de pouvoir lui confier des tournées de livraison.",
+    "acceptanceCriteria" : [ "Étant donné une requête POST /api/couriers avec firstName et lastName (non vides, 50 caractères max) et maxCapacityKg (strictement supérieur à 0, au plus 1000, 2 décimales max), quand je crée le livreur, alors la réponse est 201 avec id, firstName, lastName et maxCapacityKg (ex. fictif : « Paul Testeur », 150 kg).", "Étant donné un firstName ou lastName absent, vide ou trop long, ou un maxCapacityKg absent, nul, négatif, supérieur à 1000 ou avec plus de 2 décimales, quand je crée le livreur, alors la réponse est 400 avec le champ en erreur et aucun livreur n'est enregistré.", "Étant donné un livreur existant, quand j'appelle GET /api/couriers/{id}, alors la réponse est 200 avec ses informations ; étant donné un id inconnu, alors la réponse est 404." ],
+    "priority" : "HIGH",
+    "complexity" : 2,
+    "status" : "TODO",
+    "sprint" : "sprint-2",
+    "verification" : null,
+    "history" : [ ]
+  }, {
+    "id" : "US-08",
+    "title" : "Créer une tournée",
+    "description" : "En tant que responsable d'exploitation, je souhaite créer une tournée de livraison pour un livreur à une date donnée, afin d'organiser les livraisons de la journée.",
+    "acceptanceCriteria" : [ "Étant donné un livreur existant, quand j'appelle POST /api/routes avec courierId et routeDate (date ISO égale ou postérieure à la date du jour de l'horloge injectée), alors la réponse est 201 avec id, courierId, routeDate, une liste de colis vide et totalWeightKg égal à 0.", "Étant donné un courierId inconnu, quand je crée la tournée, alors la réponse est 404.", "Étant donné un courierId ou une routeDate absent, ou une routeDate antérieure à la date du jour de l'horloge injectée, quand je crée la tournée, alors la réponse est 400.", "Étant donné un livreur ayant déjà une tournée à la même routeDate, quand je crée une seconde tournée pour ce livreur à cette date, alors la réponse est 409 et aucune tournée n'est créée.", "Étant donné une tournée existante, quand j'appelle GET /api/routes/{id}, alors la réponse est 200 avec courierId, routeDate, la liste des trackingNumber affectés et totalWeightKg ; étant donné un id inconnu, alors la réponse est 404." ],
+    "priority" : "HIGH",
+    "complexity" : 3,
+    "status" : "TODO",
+    "sprint" : "sprint-2",
+    "verification" : null,
+    "history" : [ ]
+  }, {
+    "id" : "US-09",
+    "title" : "Affecter des colis à une tournée",
+    "description" : "En tant que responsable d'exploitation, je souhaite affecter des colis à une tournée, afin de préparer le chargement du livreur.",
+    "acceptanceCriteria" : [ "Étant donné une tournée existante et des colis aux statuts CREATED ou IN_TRANSIT non encore affectés à une tournée, quand j'appelle POST /api/routes/{routeId}/parcels avec {trackingNumbers: [...]}, alors la réponse est 200 avec la tournée mise à jour (colis ajoutés, totalWeightKg recalculé) et le statut des colis est inchangé.", "Étant donné une liste trackingNumbers absente, vide, contenant plus de 50 éléments ou contenant des doublons, quand j'appelle l'affectation, alors la réponse est 400.", "Étant donné un routeId inconnu ou au moins un trackingNumber inconnu, quand j'appelle l'affectation, alors la réponse est 404.", "Étant donné au moins un colis déjà affecté à une tournée (celle-ci ou une autre) ou dans un statut autre que CREATED ou IN_TRANSIT, quand j'appelle l'affectation, alors la réponse est 409 avec le numéro de suivi concerné.", "Étant donné une requête dont au moins un colis est refusé (400, 404 ou 409), quand l'affectation échoue, alors aucun colis de la requête n'est affecté (opération tout ou rien)." ],
+    "priority" : "HIGH",
+    "complexity" : 5,
+    "status" : "TODO",
+    "sprint" : "sprint-2",
+    "verification" : null,
+    "history" : [ ]
+  }, {
+    "id" : "US-10",
+    "title" : "Vérifier la capacité en poids du livreur",
+    "description" : "En tant que responsable d'exploitation, je souhaite que l'affectation de colis soit refusée si elle dépasse la capacité du livreur, afin de respecter les limites de charge du véhicule.",
+    "acceptanceCriteria" : [ "Règle : une affectation (US-09) est acceptée si et seulement si la somme des weightKg des colis déjà affectés à la tournée plus la somme des weightKg des colis demandés est inférieure ou égale au maxCapacityKg du livreur de la tournée.", "Étant donné un livreur de capacité 100 kg et une tournée chargée de 80 kg, quand j'affecte un colis de 20 kg, alors la réponse est 200 et totalWeightKg vaut 100 (l'égalité est acceptée).", "Étant donné un livreur de capacité 100 kg et une tournée chargée de 80 kg, quand j'affecte un colis de 20.01 kg, alors la réponse est 409 avec le message « Capacité dépassée : 100.01 kg pour une capacité de 100 kg », aucun colis n'est affecté et totalWeightKg reste 80.", "Étant donné un livreur de capacité 0.3 kg et une tournée vide, quand j'affecte en une seule requête deux colis de 0.1 kg et 0.2 kg, alors l'affectation est acceptée : les poids sont calculés en BigDecimal, sans erreur d'arrondi de type double." ],
+    "priority" : "HIGH",
+    "complexity" : 3,
+    "status" : "TODO",
+    "sprint" : "sprint-2",
+    "verification" : null,
+    "history" : [ ]
+  }, {
+    "id" : "US-11",
+    "title" : "Identifier les colis en retard",
+    "description" : "En tant que responsable d'exploitation, je souhaite obtenir la liste des colis en retard, afin de traiter en priorité les livraisons à risque.",
+    "acceptanceCriteria" : [ "Règle : un colis est en retard si et seulement si son expectedDeliveryDate est strictement antérieure à la date du jour de l'horloge injectée (LocalDate.now(clock)) et que son statut n'est pas terminal (ni DELIVERED, ni RETURNED, ni CANCELLED). daysLate = nombre de jours entre expectedDeliveryDate et la date du jour.", "Étant donné une horloge fixée au 2027-03-10, quand j'évalue un colis IN_TRANSIT prévu le 2027-03-09, alors il est en retard avec daysLate = 1 ; un colis IN_TRANSIT prévu le 2027-03-10 n'est pas en retard ; un colis DELIVERED prévu le 2027-03-01 n'est pas en retard.", "Étant donné des colis en retard, quand j'appelle GET /api/parcels/late, alors la réponse est 200 avec une liste d'éléments {trackingNumber, status, expectedDeliveryDate, daysLate} triée par daysLate décroissant puis trackingNumber croissant.", "Étant donné aucun colis en retard, quand j'appelle GET /api/parcels/late, alors la réponse est 200 avec une liste vide." ],
+    "priority" : "MEDIUM",
+    "complexity" : 3,
+    "status" : "TODO",
+    "sprint" : "sprint-2",
+    "verification" : null,
+    "history" : [ ]
+  }, {
+    "id" : "US-12",
+    "title" : "Calculer les indicateurs de performance",
+    "description" : "En tant que responsable d'exploitation, je souhaite consulter des indicateurs de performance des livraisons, afin de piloter la qualité de service.",
+    "acceptanceCriteria" : [ "Étant donné des colis en base, quand j'appelle GET /api/kpis, alors la réponse est 200 avec totalParcels (nombre total de colis), parcelsByStatus (les 7 statuts tous présents, valeur 0 incluse) et lateParcels (nombre de colis en retard selon US-11).", "deliveryRate = nombre de colis DELIVERED / (totalParcels - nombre de colis CANCELLED) x 100, arrondi à 2 décimales (HALF_UP), 0.00 si le dénominateur vaut 0. Exemple : 10 colis dont 2 CANCELLED et 4 DELIVERED donnent deliveryRate = 50.00.", "onTimeDeliveryRate = nombre de colis DELIVERED dont la date (dans le fuseau de l'horloge injectée) de l'événement DELIVERED est inférieure ou égale à expectedDeliveryDate / nombre de colis DELIVERED x 100, arrondi à 2 décimales (HALF_UP), 0.00 si aucun colis livré. Exemple : 4 colis livrés dont 3 à temps donnent onTimeDeliveryRate = 75.00.", "Étant donné une base sans aucun colis, quand j'appelle GET /api/kpis, alors la réponse est 200 avec totalParcels = 0, tous les compteurs à 0, deliveryRate = 0.00 et onTimeDeliveryRate = 0.00.", "Étant donné une horloge fixée (Clock.fixed) et un jeu de données fictif identique, quand je calcule les indicateurs deux fois, alors les résultats sont identiques ; le calcul est réalisé dans la couche Service." ],
+    "priority" : "LOW",
+    "complexity" : 5,
+    "status" : "TODO",
+    "sprint" : "sprint-2",
+    "verification" : null,
+    "history" : [ ]
+  } ]
+}
