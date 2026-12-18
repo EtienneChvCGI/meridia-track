@@ -6,7 +6,7 @@
 - Product Backlog : `backlog/product-backlog.json` **pas encore à jour** (backlog-mcp non connecté à la session). La mise à jour est la tâche T-PB-1, à faire après validation et reconnexion (section 5).
 - Proposition de périmètre et critères : product-owner. Analyse, décomposition et objectif : scrum-master.
 - Statut du Sprint Backlog : **Validé par l'utilisateur le 2026-12-18**.
-- Dernière mise à jour des statuts : Daily n° 1 du 2026-12-18 (voir `sprint/sprint-2/daily-log.md`).
+- Dernière mise à jour des statuts : Daily n° 2 du 2026-12-18 (voir `sprint/sprint-2/daily-log.md`).
 
 ## Décisions de validation (2026-12-18)
 
@@ -17,6 +17,7 @@
 | P-3 | Les 11 choix non spécifiés du product-owner (`criteres-proposes.md`) sont acceptés tels quels. |
 | P-6 | US-13 C4 : adapter la **préparation** des mocks des tests existants (par exemple `saveAndFlush`) est autorisé. Modifier ou affaiblir une assertion existante reste interdit. |
 | P-4 | Action n° 1 (reconnexion de backlog-mcp) toujours en attente. Action n° 6 non appliquée. |
+| P-7 | Push sur `origin/main` autorisé par l'utilisateur **au cas par cas** (lot 1, commit 4d62a12 ; code de US-07, commit 3dc8130). La règle « commit local sans push » de la section 4.9 reste la règle par défaut : chaque push demande un accord explicite. |
 
 ## Décisions issues des revues de conception (2026-12-18, détail dans `sprint/sprint-2/revue-conception.md`)
 
@@ -48,7 +49,7 @@ Critères de vérification de l'objectif :
 | US | Titre | Priorité | Complexité | Critères gelés | Statut |
 |---|---|---|---|---|---|
 | US-13 | Protéger le changement de statut d'un colis contre les accès concurrents (nouvelle) | HIGH | 3 | C1, C2, C3, C4 | IN_REVIEW (code et tests faits, critères C1 à C4 couverts, revue de code T-QA-1 à faire) |
-| US-07 | Créer un livreur | HIGH | 2 | C1, C2, C3, C4, C5 | TODO |
+| US-07 | Créer un livreur | HIGH | 2 | C1, C2, C3, C4, C5 | IN_REVIEW (code et tests faits, critères C1 à C5 couverts, 355 tests verts, revue de code T-QA-1 à faire) |
 | US-08 | Créer une tournée | HIGH | 3 | C1, C2, C3, C4, C5, C6 | TODO |
 | US-09 | Affecter des colis à une tournée | HIGH | 5 | C1, C2, C3, C4, C5, C6, C7 (C8 hors périmètre) | TODO |
 | US-10 | Vérifier la capacité en poids du livreur | HIGH | 3 | C1, C2, C3, C4, C5, C6, C7 | TODO |
@@ -133,8 +134,8 @@ Règles applicables à toutes les tâches :
 
 | ID tâche | US | Description | Agent responsable | Statut | Dépendances | Critères |
 |---|---|---|---|---|---|---|
-| T-07-1 | US-07 | Package `courier/`. Entité `Courier` (id numérique généré, `firstName`, `lastName`, `maxCapacityKg` en `BigDecimal`) et `CourierRepository`. DTO `CreateCourierRequest` : `@NotBlank` et `@Size(max = 50)` sur les noms, capacité obligatoire, > 0, <= 1000, `@MaxDecimals(2)`, messages exacts de C2 et C3. DTO `CourierResponse` (4 champs). `CourierService` (création, lecture, exception 404 « Livreur introuvable : {id} »). `CourierController` : `POST /api/couriers` (201 et `Location`) et `GET /api/couriers/{id}` (id `Long`, 400 si non numérique). | dev-api | TODO | Lot 1 validé | C1, C2, C3, C4, C5 |
-| T-07-2 | US-07 | Tests : bornes 0.01 et 1000 acceptées, JSON exact et `Location` (C1). Noms absents, vides, composés d'espaces ou de 51 caractères, avec messages exacts (C2). Capacité absente, nulle, négative, à 1000.01, à 3 décimales ou non numérique (C3). Plusieurs champs invalides (C4). Aucun livreur enregistré en cas de 400 (C2, C3, C4). GET 200, 404 et 400 non numérique (C5). | dev-tests | TODO | T-07-1 | C1, C2, C3, C4, C5 |
+| T-07-1 | US-07 | Package `courier/`. Entité `Courier` (id numérique généré, `firstName`, `lastName`, `maxCapacityKg` en `BigDecimal`) et `CourierRepository`. DTO `CreateCourierRequest` : `@NotBlank` et `@Size(max = 50)` sur les noms, capacité obligatoire, > 0, <= 1000, `@MaxDecimals(2)`, messages exacts de C2 et C3. DTO `CourierResponse` (4 champs). `CourierService` (création, lecture, exception 404 « Livreur introuvable : {id} »). `CourierController` : `POST /api/couriers` (201 et `Location`) et `GET /api/couriers/{id}` (id `Long`, 400 si non numérique). | dev-api | DONE | Lot 1 validé | C1, C2, C3, C4, C5 |
+| T-07-2 | US-07 | Tests : bornes 0.01 et 1000 acceptées, JSON exact et `Location` (C1). Noms absents, vides, composés d'espaces ou de 51 caractères, avec messages exacts (C2). Capacité absente, nulle, négative, à 1000.01, à 3 décimales ou non numérique (C3). Plusieurs champs invalides (C4). Aucun livreur enregistré en cas de 400 (C2, C3, C4). GET 200, 404 et 400 non numérique (C5). | dev-tests | DONE | T-07-1 | C1, C2, C3, C4, C5 |
 
 ### 4.3 Lot 3 : US-08 (tournée)
 
@@ -187,7 +188,7 @@ Ces tâches ne sont planifiées que si l'utilisateur les valide **et** si les lo
 | ID tâche | Objet | Responsable | Statut | Dépendances |
 |---|---|---|---|---|
 | T-PB-1 | Mise à jour du Product Backlog **via backlog-mcp**. Critères reformulés et ajoutés pour US-07 à US-11 ; US-09 C8 marqué hors périmètre. Création de US-13 (HIGH, 3 points, sprint-2, critères C1 à C4). US-12 repassée en sprint-3. | product-owner (`create_story` et critères) ; scrum-master (relecture par `list_stories` et `sprint_summary(sprint-2)`) | BLOCKED (backlog-mcp non connecté à la session (action n° 1 de la rétrospective) ; aucune édition manuelle du backlog) | Validation du Sprint Planning, **action n° 1** (backlog-mcp reconnecté) |
-| T-PB-2 | Suivi des statuts des US via `update_story_status` (`IN_PROGRESS`, `IN_REVIEW`, puis `DONE` avec `criteriaVerified` et la preuve T-FIN-1). À rattraper après reconnexion : US-13 en `IN_REVIEW`. | scrum-master | TODO | T-PB-1 ; T-FIN-1 pour les passages en `DONE` |
+| T-PB-2 | Suivi des statuts des US via `update_story_status` (`IN_PROGRESS`, `IN_REVIEW`, puis `DONE` avec `criteriaVerified` et la preuve T-FIN-1). À rattraper après reconnexion : US-13 et US-07 en `IN_REVIEW`. | scrum-master | TODO | T-PB-1 ; T-FIN-1 pour les passages en `DONE` |
 
 Aucune édition manuelle de `backlog/product-backlog.json` pendant le sprint-2 (critère de réussite de l'action n° 1). Si backlog-mcp reste indisponible, le scrum-master s'arrête et demande une décision à l'utilisateur.
 
@@ -207,6 +208,7 @@ Aucune édition manuelle de `backlog/product-backlog.json` pendant le sprint-2 (
 - Les lots sont **séquentiels** : un seul build Maven à la fois, et pas de cérémonie pendant un lot en cours.
 - Chaque commit est un **commit local de référence**, fait par l'orchestrateur après accord explicite de l'utilisateur. Aucun push, aucune publication ni aucun déploiement n'est fait sans autorisation distincte.
 - Le diff d'un lot sert de référence pour vérifier les refactorings suivants (action n° 2).
+- Suivi des commits (Daily n° 2) : lot 1 commité (4d62a12) et poussé sur `origin/main` ; code de US-07 commité (3dc8130) et poussé sur `origin/main`, après compilation et 291 tests verts. Tests de US-07 (`src/test/java/com/meridiatrack/courier/`) non commités : en attente d'accord. Pushs faits à la demande explicite de l'utilisateur (décision P-7).
 
 Règle de passage en `DONE` d'une US : tâches dev-api et dev-tests terminées avec leur rapport (y compris « Choix non spécifiés »). Tous les critères couverts, cités par identifiant dans T-FIN-1. `mvn clean test` au vert. Revue dev-qualite correspondante faite. Passage par `update_story_status` depuis `IN_REVIEW`.
 
@@ -215,7 +217,7 @@ Règle de passage en `DONE` d'une US : tâches dev-api et dev-tests terminées a
 | N° | Action | Prise en compte dans ce sprint | État |
 |---|---|---|---|
 | 1 | Remettre en service backlog-mcp | Préalable à T-PB-1 et T-PB-2. Nécessite un redémarrage de la session Claude Code et l'approbation du serveur déclaré dans `.mcp.json` par l'utilisateur. | **En attente** (utilisateur) |
-| 2 | Commit local par lot validé, refactorings vérifiés par diff | Point de commit à chaque fin de lot (section 4.9). Diff exigé pour T-13-2 C4, T-QA-1, T-TA-4-x et T-TA-6-1. | Planifiée |
+| 2 | Commit local par lot validé, refactorings vérifiés par diff | Point de commit à chaque fin de lot (section 4.9). Diff exigé pour T-13-2 C4, T-QA-1, T-TA-4-x et T-TA-6-1. Push autorisé au cas par cas par l'utilisateur (P-7). | Appliquée (lot 1 : 4d62a12 ; code US-07 : 3dc8130) |
 | 3 | Critères gelés et cités par identifiant | Colonne « Critères » de chaque tâche. Matrice T-FIN-1 par identifiant. | Appliquée |
 | 4 | Revue de conception avant le code des US à risque | T-QA-C1 (US-13 et US-10 C7), T-QA-C2 (US-08, US-09, US-10), T-QA-C3 (US-11). Libellés validés avant d'être figés dans les tests. | Appliquée (T-QA-C1 à T-QA-C3 faites le 2026-12-18, avant le code) |
 | 5 | Section « Choix non spécifiés » dans chaque rapport | Règle commune de la section 4. Contrôle au Daily. | Appliquée |
@@ -231,6 +233,8 @@ Règle de passage en `DONE` d'une US : tâches dev-api et dev-tests terminées a
 | P-4 | Actions n° 1 et n° 6 | Redémarrage et approbation de backlog-mcp ; accord sur les ajustements de configuration |
 | P-5 | Libellé de repli pour un conflit de version sans contexte, si T-QA-C1 en retient un | À valider avant tout test qui le fige |
 | P-6 | US-13 C4 : les tests unitaires existants de `changeStatus` peuvent nécessiter une adaptation de la **préparation** des mocks (par exemple si le service passe par `saveAndFlush`) sans modifier les assertions | À confirmer que c'est compatible avec C4, sinon le mécanisme doit l'éviter |
+| P-8 | Choix non spécifiés de T-07-1 (Daily n° 2) : (1) champs inconnus ignorés ; (2) prénom et nom stockés tels quels, sans suppression des espaces ; (3) capacité renvoyée à 2 décimales (1000.00), zéros finaux en trop acceptés (1.500 -> 1.50) ; (4) id négatif ou nul -> 404, id hors plage `Long` -> 400 ; (5) pas de `fieldErrors` sur l'id non numérique ; (6) pas de `GET /api/couriers` (liste) | À valider (un refus sur un point qui touche le périmètre est transmis au product-owner) |
+| P-9 | Commit et push des tests de US-07 (`src/test/java/com/meridiatrack/courier/`) | Accord demandé |
 
 Les décisions prises le 2026-12-18 sur P-1, P-2, P-3, P-4 et P-6 figurent dans la section « Décisions de validation (2026-12-18) » en tête de document. P-5 est soldé par la décision Q1-1 (section « Décisions issues des revues de conception »).
 
@@ -251,6 +255,7 @@ Les décisions prises le 2026-12-18 sur P-1, P-2, P-3, P-4 et P-6 figurent dans 
 | backlog-mcp toujours indisponible | Product Backlog non à jour, passages en `DONE` impossibles par l'outil | Action n° 1 préalable. Pas d'édition manuelle ; décision humaine si le blocage persiste. |
 | Builds Maven concurrents dans `target/` | Résultats de tests faux | Lots séquentiels. Un seul build à la fois. Pas de cérémonie pendant un lot. |
 | Changement de statut simultané à l'affectation du même colis (Q1-3) | Non détecté par la conception retenue | Hors périmètre (décision Q1-3) ; limite connue à signaler en Sprint Review. |
+| Code poussé sur `origin/main` avant la revue de code (T-QA-1) et sans ses tests (3dc8130) | Branche distante contenant du code non revu | Pushs au cas par cas sur décision de l'utilisateur (P-7) ; commit des tests de US-07 proposé (P-9) ; revue T-QA-1 après le lot 3. |
 
 ## 8. Choix non spécifiés du scrum-master (soumis à l'utilisateur)
 
